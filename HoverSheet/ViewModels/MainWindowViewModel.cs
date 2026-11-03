@@ -4,6 +4,9 @@ using CommunityToolkit.Mvvm.Input;
 using HoverSheet.Models;
 using System;
 using System.IO;
+using System.Linq;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Windows.Input;
 
 namespace HoverSheet.ViewModels
@@ -14,6 +17,7 @@ namespace HoverSheet.ViewModels
         private bool isPanelOpen;
 
         public MemoCollection MemoCollection { get; } = new();
+        public AppSettings settings = new AppSettings();
         public ICommand AddMemoCommand { get; }
         public ICommand DeleteMemoCommand { get; }
         public event Action? SettingsRequested;
@@ -35,12 +39,22 @@ namespace HoverSheet.ViewModels
         private string _memoContent = "";
 
         private string _folderPath = @"E:\HoverSheet";
+        
+        private readonly string _settingsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HoverSheet");
 
+        private readonly string _settingsFilePath;
+        
         public MainWindowViewModel()
         {
+            _settingsFilePath = Path.Combine(_settingsFolder, "settings.json");
+            Directory.CreateDirectory(_settingsFolder);
+            
             AddMemoCommand = new RelayCommand(AddMemo);
             DeleteMemoCommand = new RelayCommand(DeleteMemo);
             LoadMemos();
+            
+            Guid lastSelectedId = LoadLastSelectedMemo();
+            SelectedMemo = MemoCollection.Memos.FirstOrDefault(memo => memo.Id == lastSelectedId);
         }
         private void AddMemo()
         {
@@ -97,6 +111,7 @@ namespace HoverSheet.ViewModels
             {
                 SelectedMemo = MemoCollection.Memos[nextIndex];
             }
+            SaveSettings();
         }
         public void SelectNextMemo()
         {
@@ -106,7 +121,37 @@ namespace HoverSheet.ViewModels
             {
                 SelectedMemo = MemoCollection.Memos[nextIndex];
             }
+            SaveSettings();
         }
 
+        public void SaveSettings()
+        {
+            if (_selectedMemo != null)
+            {
+                settings.LastSelectedId = _selectedMemo.Id;
+                
+                var options = new JsonSerializerOptions
+                {
+                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                    WriteIndented = true 
+                };
+                
+                string jsonString = JsonSerializer.Serialize(settings, options);
+                File.WriteAllText(_settingsFilePath, jsonString);
+            }
+        }
+
+        public Guid LoadLastSelectedMemo()
+        {
+            var options = new JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                WriteIndented = true 
+            };
+            
+            string jsonString = File.ReadAllText(_settingsFilePath);
+            AppSettings data = JsonSerializer.Deserialize<AppSettings>(jsonString, options);
+            return data.LastSelectedId;
+        }
     }
 }
