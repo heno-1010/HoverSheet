@@ -143,6 +143,9 @@ namespace HoverSheet.ViewModels
 
         public Guid LoadLastSelectedMemo()
         {
+            if (!File.Exists(_settingsFilePath))
+                return Guid.Empty;
+            
             var options = new JsonSerializerOptions
             {
                 Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,

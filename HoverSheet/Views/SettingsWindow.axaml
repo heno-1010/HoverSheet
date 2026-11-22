@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        Width="450" Height="450"
         x:Class="HoverSheet.SettingsWindow"
         Title="SettingsWindow">
 
@@ -11,5 +12,24 @@
 		<vm:SettingsWindowViewModel/>
 	</Design.DataContext>
 	
-  Welcome to Avalonia!
+	<StackPanel Margin="10">
+		<StackPanel Spacing="8">
+			<TextBlock Text="保存場所" FontSize="16" FontWeight="Bold"/>
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+				<TextBox Grid.Column="0" Text="E:\HoverSheet" IsReadOnly="True"/>
+				<Button Grid.Column="1" Content="変更"></Button>
+			</Grid>
+		</StackPanel>
+		<StackPanel Spacing="8">
+			<TextBlock Text="フォントサイズ" FontSize="16" FontWeight="Bold"/>
+			<ComboBox SelectedIndex="1" Width="120" HorizontalAlignment="Left">
+				<ComboBoxItem Content="12"/>
+				<ComboBoxItem Content="14"/>
+				<ComboBoxItem Content="16"/>
+				<ComboBoxItem Content="18"/>
+				<ComboBoxItem Content="20"/>
+				<ComboBoxItem Content="24"/>
+			</ComboBox>
+		</StackPanel>
+	</StackPanel>
 </Window>
