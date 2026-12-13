@@ -69,7 +69,9 @@ namespace HoverSheet.Views
         }
         private void SettingsButton_Click(object? sender, RoutedEventArgs e)
         {
-            var settingsWindow = new SettingsWindow();
+            var settingsWindow = new SettingsWindow(
+                (MainWindowViewModel)DataContext!
+            );
             settingsWindow.Show();
         }
     }

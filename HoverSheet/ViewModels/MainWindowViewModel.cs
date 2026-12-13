@@ -38,7 +38,8 @@ namespace HoverSheet.ViewModels
         [ObservableProperty]
         private string _memoContent = "";
 
-        private string _folderPath = @"E:\HoverSheet";
+        [ObservableProperty]
+        private string folderPath = @"E:\HoverSheet";
         
         private readonly string _settingsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HoverSheet");
 
@@ -60,13 +61,13 @@ namespace HoverSheet.ViewModels
         {
             var memo = MemoCollection.AddMemo("");
 
-            string filePath = Path.Combine(_folderPath, $"{memo.Id}.txt");
+            string filePath = Path.Combine(folderPath, $"{memo.Id}.txt");
             memo.Content = Path.GetFileName(filePath);
             File.Create(filePath).Dispose();
         }
         private void LoadMemos()
         {
-            foreach (var filePath in Directory.GetFiles(_folderPath, "*.txt"))
+            foreach (var filePath in Directory.GetFiles(folderPath, "*.txt"))
             {
                 var memo = new Memo
                 {
@@ -86,20 +87,20 @@ namespace HoverSheet.ViewModels
                 return;
             }
 
-            string filePath = Path.Combine(_folderPath, $"{_selectedMemo.Id}.txt");
+            string filePath = Path.Combine(folderPath, $"{_selectedMemo.Id}.txt");
             _memoContent = File.ReadAllText(filePath);
             OnPropertyChanged("MemoContent");
         }
         partial void OnMemoContentChanged(string value)
         {
-            string filePath = Path.Combine(_folderPath, $"{_selectedMemo.Id}.txt");
+            string filePath = Path.Combine(folderPath, $"{_selectedMemo.Id}.txt");
             File.WriteAllText(filePath, value);
         }
         private void DeleteMemo()
         {
             if(_selectedMemo != null)
             {
-                File.Delete(Path.Combine(_folderPath, $"{_selectedMemo.Id}.txt"));
+                File.Delete(Path.Combine(folderPath, $"{_selectedMemo.Id}.txt"));
                 MemoCollection.RemoveMemo(_selectedMemo.Id);
             }
         }

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:vm="using:HoverSheet.ViewModels"
+        x:DataType="vm:MainWindowViewModel"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -9,15 +10,15 @@
         Title="SettingsWindow">
 
 	<Design.DataContext>
-		<vm:SettingsWindowViewModel/>
+		<vm:MainWindowViewModel/>
 	</Design.DataContext>
 	
 	<StackPanel Margin="10">
 		<StackPanel Spacing="8">
 			<TextBlock Text="保存場所" FontSize="16" FontWeight="Bold"/>
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-				<TextBox Grid.Column="0" Text="E:\HoverSheet" IsReadOnly="True"/>
-				<Button Grid.Column="1" Content="変更"></Button>
+				<TextBlock Grid.Column="0" Text="{Binding FolderPath}"/>
+				<Button Grid.Column="1" Content="変更" Click="BrowseButton_Click"/>
 			</Grid>
 		</StackPanel>
 		<StackPanel Spacing="8">
