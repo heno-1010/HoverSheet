@@ -23,6 +23,8 @@ namespace HoverSheet
                 desktop.MainWindow = new MainWindow
                 {
                     DataContext = new MainWindowViewModel(),
+                    
+                    
                 };
             }
 

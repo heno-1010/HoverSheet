@@ -41,6 +41,8 @@ namespace HoverSheet.ViewModels
         [ObservableProperty]
         private string folderPath = @"E:\HoverSheet";
         
+        private const string DefaultFolderPath = @"E:\HoverSheet";
+        
         private readonly string _settingsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HoverSheet");
 
         private readonly string _settingsFilePath;
@@ -52,10 +54,10 @@ namespace HoverSheet.ViewModels
             
             AddMemoCommand = new RelayCommand(AddMemo);
             DeleteMemoCommand = new RelayCommand(DeleteMemo);
+            LoadSettings();
             LoadMemos();
             
-            Guid lastSelectedId = LoadLastSelectedMemo();
-            SelectedMemo = MemoCollection.Memos.FirstOrDefault(memo => memo.Id == lastSelectedId);
+            SelectedMemo = MemoCollection.Memos.FirstOrDefault(memo => memo.Id == settings.LastSelectedId);
         }
         private void AddMemo()
         {
@@ -91,6 +93,19 @@ namespace HoverSheet.ViewModels
             _memoContent = File.ReadAllText(filePath);
             OnPropertyChanged("MemoContent");
         }
+
+        private void LoadSettings()
+        {
+            if (!File.Exists(_settingsFilePath))
+            {
+                folderPath = DefaultFolderPath;
+                return;
+            }
+            string jsonString = File.ReadAllText(_settingsFilePath);
+            settings = JsonSerializer.Deserialize<AppSettings>(jsonString) ?? new AppSettings();
+            folderPath = string.IsNullOrWhiteSpace(settings.FolderPath) ?  DefaultFolderPath : settings.FolderPath;
+        }
+        
         partial void OnMemoContentChanged(string value)
         {
             string filePath = Path.Combine(folderPath, $"{_selectedMemo.Id}.txt");
@@ -130,16 +145,18 @@ namespace HoverSheet.ViewModels
             if (_selectedMemo != null)
             {
                 settings.LastSelectedId = _selectedMemo.Id;
-                
-                var options = new JsonSerializerOptions
-                {
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-                    WriteIndented = true 
-                };
-                
-                string jsonString = JsonSerializer.Serialize(settings, options);
-                File.WriteAllText(_settingsFilePath, jsonString);
             }
+            
+            settings.FolderPath = folderPath;
+                
+            var options = new JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                WriteIndented = true 
+            };
+                
+            string jsonString = JsonSerializer.Serialize(settings, options);
+            File.WriteAllText(_settingsFilePath, jsonString);
         }
 
         public Guid LoadLastSelectedMemo()
@@ -156,6 +173,12 @@ namespace HoverSheet.ViewModels
             string jsonString = File.ReadAllText(_settingsFilePath);
             AppSettings data = JsonSerializer.Deserialize<AppSettings>(jsonString, options);
             return data.LastSelectedId;
+        }
+
+        partial void OnFolderPathChanged(string value)
+        {
+            settings.FolderPath = value;
+            SaveSettings();
         }
     }
 }
