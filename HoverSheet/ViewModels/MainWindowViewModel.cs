@@ -47,6 +47,8 @@ namespace HoverSheet.ViewModels
 
         private readonly string _settingsFilePath;
         
+        private string oldFolderPath = "";
+        
         public MainWindowViewModel()
         {
             _settingsFilePath = Path.Combine(_settingsFolder, "settings.json");
@@ -175,8 +177,36 @@ namespace HoverSheet.ViewModels
             return data.LastSelectedId;
         }
 
+        partial void OnFolderPathChanging(string value)
+        {
+            oldFolderPath = folderPath;
+        }
+
         partial void OnFolderPathChanged(string value)
         {
+            string newFolderPath = value;
+            string[] files = Directory.GetFiles(oldFolderPath, "*.txt");
+            Directory.CreateDirectory(newFolderPath);
+
+            foreach (string file in files)
+            {
+                string fileName = Path.GetFileName(file);
+                string newFilePath = Path.Combine(newFolderPath, fileName);
+
+                if (File.Exists(newFilePath))
+                {
+                    folderPath = oldFolderPath;
+                    return;
+                }
+            }
+
+            foreach (string file in files)
+            {
+                string fileName = Path.GetFileName(file);
+                string newFilePath = Path.Combine(newFolderPath, fileName);
+                File.Move(file, newFilePath);
+            }
+
             settings.FolderPath = value;
             SaveSettings();
         }
